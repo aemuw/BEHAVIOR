@@ -4,7 +4,7 @@ A first-person psychological horror prototype built with **Godot 4.7.2 .NET, C#,
 
 BEHAVIOR observes how the player moves, looks around, interacts with doors, and explores the environment. It uses these observations to build a behavioral profile, predict likely player reactions, and trigger adaptive environmental events.
 
-The goal is to create a horror experience that responds to the player's behavior rather than relying entirely on predefined scares.
+The goal is to create a horror experience that responds to player behavior rather than relying only on fixed scripted scares.
 
 ![Godot](https://img.shields.io/badge/Godot-4.7.2-478CBF?logo=godotengine&logoColor=white)
 ![C%23](https://img.shields.io/badge/C%23-239120?logo=csharp&logoColor=white)
@@ -16,57 +16,55 @@ The goal is to create a horror experience that responds to the player's behavior
 ### First-Person Exploration
 
 - First-person movement, camera control, and sprinting.
-- Interactive doors with different orientations.
-- Prototype apartment environment with a living room, hallway, bedroom, bathroom, and storage room.
-- Exploration of both illuminated and dark areas.
+- Interactive doors.
+- Prototype apartment environment with a living room, hallway, bedroom, dark bathroom, and dark storage room.
+- Exploration of illuminated and dark spaces.
 
 ### Player Behavior Tracking
 
-- Track movement, camera rotation, interactions, and room exploration.
-- Record time spent in dark and illuminated areas.
-- Collect contextual observations following interactions and environmental events.
-- Store session observations for further analysis.
+- Tracks movement, camera rotation, interactions, spatial exploration, and room visits.
+- Records time spent in dark and illuminated rooms.
+- Measures focus duration, hesitation before interaction, revisited locations, backtracking, and repeated actions.
+- Creates contextual observations after door interactions, object interactions, and room entries.
 
 ### Behavioral Prediction
 
-- Predict the player's most likely next action based on previously observed behavior and context.
-- Evaluate predictions against actual player reactions.
-- Track recent prediction accuracy and Brier score.
-- Adapt prediction probabilities using observations collected during the current session.
+- Predicts the most likely player reaction from the current context and prior observations.
+- Evaluates predictions against actual reactions.
+- Tracks recent prediction performance and Brier score.
+- Updates contextual action frequencies during the current session.
 
-The prediction system is a custom statistical model based on contextual action frequencies. It is not a pretrained machine learning model.
+The prediction system is a custom statistical model. It is not a pretrained machine learning model.
 
 ### Behavioral Profile
 
-The system calculates several behavioral metrics:
+The system calculates these player metrics:
 
-- **Exploration** — how actively the player explores the environment.
+- **Exploration** — activity in discovering new parts of the environment.
 - **Curiosity** — tendency to investigate unfamiliar situations.
-- **Avoidance** — tendency to move away from certain situations.
+- **Avoidance** — tendency to move away from situations.
 - **Repetition** — frequency of repeated behavioral patterns.
 - **Predictability** — consistency of observed reactions.
-- **Hesitation** — delays before taking action.
+- **Hesitation** — delay before interaction.
 - **DarkAvoidance** — approximate tendency to avoid dark rooms.
 
-The profile also includes confidence information based on the available observations.
+Each metric includes a confidence value based on the available session data.
 
 ### Adaptive Horror Events
 
-The Behavior Director uses collected observations and behavioral predictions to select environmental events.
+`BehaviorDirector` evaluates completed observations and selects eligible events using prediction results, context, probabilities, and cooldowns.
 
-Currently implemented events include:
+Implemented events:
 
-- **Adaptive Door Close** — a door can close on its own.
-- **Adaptive Light Flicker** — the nearest light can briefly flicker.
-- **Adaptive Object Movement** — an object in a recently visited room can subtly change its position.
-
-These events are designed to respond to the player's behavior rather than occur only at fixed scripted moments.
+- **Adaptive Door Close** — a door can close independently.
+- **Adaptive Light Flicker** — the nearest light can flicker.
+- **Adaptive Object Movement** — an object in a recently visited room can change position.
 
 ### Diagnostics and Session Logging
 
-- In-game diagnostic panel displaying behavioral metrics and system information.
-- JSON session logs containing observations, predictions, events, and session statistics.
-- Export session data with a keyboard shortcut for later inspection.
+- In-game diagnostic panel with movement, look, spatial, interaction, profile, prediction, and event information.
+- JSON logs with observations, predictions, events, and session data.
+- Press **F4** to save a log. Sessions longer than five seconds are also saved on application close.
 
 ## Tech Stack
 
@@ -75,15 +73,12 @@ These events are designed to respond to the player's behavior rather than occur 
 | Engine | Godot 4.7.2 .NET |
 | Language | C# |
 | Framework | .NET 8 |
-| Game Perspective | First-person 3D |
+| Perspective | First-person 3D |
 | Physics | Jolt Physics |
-| Rendering | Mobile renderer |
-| Data Logging | JSON |
-| Environment Tools | Python |
+| Renderer | Godot Mobile renderer |
+| Session logging | JSON |
 
 ## Architecture
-
-The behavioral system is separated into tracking, prediction, profiling, and event-selection responsibilities.
 
 ```text
 Player / Doors / Room Zones
@@ -108,28 +103,25 @@ Player / Doors / Room Zones
              Adaptive Events
 ```
 
-- **BehaviorTracker** collects contextual information and player actions.
-- **BehaviorModel** predicts likely reactions and evaluates prediction accuracy.
-- **BehaviorProfile** calculates behavioral metrics from collected observations.
-- **BehaviorDirector** uses the available behavioral information to select adaptive environmental events.
+- **BehaviorTracker** collects player actions and contextual observations.
+- **BehaviorModel** predicts actions and evaluates prediction quality.
+- **BehaviorProfile** derives player metrics and their confidence.
+- **BehaviorDirector** decides whether an adaptive event should run.
 
 ## Project Structure
 
 ```text
 BEHAVIOR/
-├── assets/                 # Game assets
-├── data/                   # Data resources
-├── docs/                   # Project documentation and roadmap
-├── scenes/
-│   └── main/               # Main environment and prototype scenes
+├── docs/                    # Roadmap and project documentation
+├── scenes/                  # Godot scenes
 ├── scripts/
-│   ├── behavior/           # Tracking, prediction, profiling, event logic
-│   ├── interaction/        # Interaction systems and doors
-│   └── environment/        # Rooms, lighting, and environmental objects
-├── tools/                  # Environment generation utilities
-├── project.godot           # Godot project configuration
-├── BEHAVIOR.csproj         # C# project configuration
-└── BEHAVIOR.sln            # Solution file
+│   ├── behavior/            # Tracking, prediction, profiling, events, logging
+│   ├── environment/         # Room zones and environment logic
+│   ├── interaction/         # Interaction and door systems
+│   └── player/              # First-person controller
+├── project.godot            # Godot project configuration
+├── BEHAVIOR.csproj          # C# project configuration
+└── BEHAVIOR.sln             # Solution file
 ```
 
 ## Run Locally
@@ -138,21 +130,19 @@ BEHAVIOR/
 
 - Godot 4.7.2 .NET
 - .NET 8 SDK
-- Windows or another supported Godot .NET platform
-
-### Run the Project
+- A platform supported by Godot .NET
 
 ```bash
 git clone https://github.com/aemuw/BEHAVIOR.git
 cd BEHAVIOR
 ```
 
-1. Open `project.godot` in Godot 4.7.2 .NET.
-2. Wait for the project assets to import.
-3. Build the C# project using the **Build** button.
+1. Open `project.godot` using Godot 4.7.2 .NET.
+2. Wait for Godot to import the assets.
+3. Build the C# project.
 4. Press **F5** to run the prototype.
 
-Make sure to use the .NET edition of Godot, as the project uses C# scripts.
+Use the .NET edition of Godot because the project contains C# scripts.
 
 ## Controls
 
@@ -161,51 +151,45 @@ Make sure to use the .NET edition of Godot, as the project uses C# scripts.
 | WASD | Move |
 | Shift | Sprint |
 | Mouse | Look around |
-| E | Interact with doors |
-| Esc | Release the mouse cursor |
-| F3 | Toggle the diagnostic panel |
-| F4 | Save the current session log as JSON |
+| E | Interact |
+| Esc | Release mouse cursor |
+| F3 | Toggle diagnostics |
+| F4 | Save a JSON session log |
 
-Session logs are stored in `user://sessions/`.
-
-They can also be accessed through **Project → Open User Data Folder → sessions/**.
-
-The game saves the session log when F4 is pressed and when the application closes, provided the session lasted longer than five seconds.
+Session logs are saved to `user://sessions/`. In Godot, open them through **Project → Open User Data Folder**.
 
 ## Current Limitations
 
-- BEHAVIOR is an early prototype, not a completed game or vertical slice.
-- Prediction thresholds, weights, and adaptive event probabilities are still experimental.
-- Some behavioral metrics, particularly DarkAvoidance, require further validation.
-- Certain player movements after door interactions may currently be classified too broadly.
-- The behavioral profile and statistical model reset between application launches.
-- JSON session logs are stored separately and can be used for further analysis.
+- This is an early prototype, not a finished game or vertical slice.
+- Prediction thresholds, event probabilities, and cooldowns still need playtesting.
+- `DarkAvoidance` and some interaction classifications need validation.
+- The behavioral model and profile reset between launches.
+- Screenshots and gameplay footage have not yet been added.
 
 ## Roadmap
 
 ### Completed
 
-- [x] First-person movement, camera control, sprinting, and door interactions.
-- [x] Prototype apartment environment with multiple rooms.
-- [x] Behavioral tracking for movement, camera rotation, interactions, and room exploration.
-- [x] Context-based statistical prediction model.
-- [x] Prediction evaluation using recent accuracy and Brier score.
-- [x] Behavioral profile with multiple player metrics.
-- [x] Behavior Director and initial adaptive environmental events.
-- [x] Diagnostic panel and JSON session logging.
+- [x] First-person movement, sprinting, camera control, and door interaction.
+- [x] Prototype apartment environment.
+- [x] Movement, look, interaction, spatial, and room behavior tracking.
+- [x] Contextual statistical prediction model.
+- [x] Prediction evaluation with accuracy and Brier score.
+- [x] Behavioral profile with confidence values.
+- [x] Behavior Director and initial adaptive events.
+- [x] Diagnostic panel and JSON session logs.
 
 ### Planned
 
-- [ ] Validate prediction accuracy and behavioral metrics through additional playtesting.
-- [ ] Refine event probabilities, thresholds, and cooldowns.
-- [ ] Implement additional adaptive events and environmental interactions.
-- [ ] Add notes and track which information the player reads or ignores.
-- [ ] Create a final results screen displaying the player's behavioral profile.
-- [ ] Decide whether behavioral profiles should persist between sessions.
-- [ ] Improve the visual presentation with additional PS1-inspired rendering effects.
+- [ ] Validate the model and metrics through playtesting.
+- [ ] Refine thresholds, probabilities, and cooldowns.
+- [ ] Add further adaptive events and environmental interactions.
+- [ ] Add notes and measure whether players read or ignore them.
+- [ ] Create a final screen showing the player profile.
+- [ ] Decide whether profiles should persist between sessions.
+- [ ] Add PS1-inspired rendering effects.
 - [ ] Add screenshots and a short gameplay video.
 
 ## Documentation
 
 - [Roadmap](docs/ROADMAP.md)
-
