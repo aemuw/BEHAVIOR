@@ -1,77 +1,211 @@
 # BEHAVIOR
 
+A first-person psychological horror prototype built with **Godot 4.7.2 .NET, C#, and .NET 8**.
+
+BEHAVIOR observes how the player moves, looks around, interacts with doors, and explores the environment. It uses these observations to build a behavioral profile, predict likely player reactions, and trigger adaptive environmental events.
+
+The goal is to create a horror experience that responds to the player's behavior rather than relying entirely on predefined scares.
+
 ![Godot](https://img.shields.io/badge/Godot-4.7.2-478CBF?logo=godotengine&logoColor=white)
 ![C%23](https://img.shields.io/badge/C%23-239120?logo=csharp&logoColor=white)
 ![.NET](https://img.shields.io/badge/.NET-8.0-512BD4?logo=dotnet)
 ![Status](https://img.shields.io/badge/Status-Prototype-orange)
 
-Психологічний горор від першої особи на Godot. Гра спостерігає за тим, як гравець рухається, дивиться, взаємодіє з дверима та досліджує кімнати, а потім використовує ці спостереження для вибору адаптивних подій.
+## Features
 
-**Технології:** Godot 4.7.2 .NET · C# · .NET 8
+### First-Person Exploration
 
-## Запуск
+- First-person movement, camera control, and sprinting.
+- Interactive doors with different orientations.
+- Prototype apartment environment with a living room, hallway, bedroom, bathroom, and storage room.
+- Exploration of both illuminated and dark areas.
 
-1. Установіть Godot 4.7.2 у версії .NET та .NET 8 SDK.
-2. Відкрийте `project.godot` у Godot .NET.
-3. Дочекайтеся імпорту й зберіть C#-проєкт кнопкою **Build**.
-4. Запустіть гру клавішею **F5**.
+### Player Behavior Tracking
 
-## Керування
+- Track movement, camera rotation, interactions, and room exploration.
+- Record time spent in dark and illuminated areas.
+- Collect contextual observations following interactions and environmental events.
+- Store session observations for further analysis.
 
-| Клавіша | Дія |
+### Behavioral Prediction
+
+- Predict the player's most likely next action based on previously observed behavior and context.
+- Evaluate predictions against actual player reactions.
+- Track recent prediction accuracy and Brier score.
+- Adapt prediction probabilities using observations collected during the current session.
+
+The prediction system is a custom statistical model based on contextual action frequencies. It is not a pretrained machine learning model.
+
+### Behavioral Profile
+
+The system calculates several behavioral metrics:
+
+- **Exploration** — how actively the player explores the environment.
+- **Curiosity** — tendency to investigate unfamiliar situations.
+- **Avoidance** — tendency to move away from certain situations.
+- **Repetition** — frequency of repeated behavioral patterns.
+- **Predictability** — consistency of observed reactions.
+- **Hesitation** — delays before taking action.
+- **DarkAvoidance** — approximate tendency to avoid dark rooms.
+
+The profile also includes confidence information based on the available observations.
+
+### Adaptive Horror Events
+
+The Behavior Director uses collected observations and behavioral predictions to select environmental events.
+
+Currently implemented events include:
+
+- **Adaptive Door Close** — a door can close on its own.
+- **Adaptive Light Flicker** — the nearest light can briefly flicker.
+- **Adaptive Object Movement** — an object in a recently visited room can subtly change its position.
+
+These events are designed to respond to the player's behavior rather than occur only at fixed scripted moments.
+
+### Diagnostics and Session Logging
+
+- In-game diagnostic panel displaying behavioral metrics and system information.
+- JSON session logs containing observations, predictions, events, and session statistics.
+- Export session data with a keyboard shortcut for later inspection.
+
+## Tech Stack
+
+| Area | Technology |
 |---|---|
-| WASD | Рух |
-| Shift | Біг |
-| Миша | Огляд |
-| E | Взаємодія з дверима |
-| Esc | Відпустити курсор; клік по вікну захоплює його знову |
-| F3 | Показати або сховати діагностичну панель |
-| F4 | Зберегти JSON-лог поточної сесії |
+| Engine | Godot 4.7.2 .NET |
+| Language | C# |
+| Framework | .NET 8 |
+| Game Perspective | First-person 3D |
+| Physics | Jolt Physics |
+| Rendering | Mobile renderer |
+| Data Logging | JSON |
+| Environment Tools | Python |
 
-Логи зберігаються у `user://sessions/`. Їх також можна відкрити через **Project → Open User Data Folder → sessions/**. Гра зберігає лог після натискання F4 і під час закриття вікна, якщо сесія тривала понад 5 секунд.
+## Architecture
 
-## Що вже реалізовано
-
-- Керування від першої особи, біг, огляд і взаємодія з дверима.
-- Квартира-прототип із вітальнею, коридором, спальнею, ванною та коморою.
-- Збір даних про рух, повороти камери, взаємодії, дослідження простору та відвідування освітлених і темних кімнат.
-- Модель, що прогнозує найімовірнішу наступну дію в заданому контексті на основі попередніх спостережень.
-- Оцінювання прогнозів, зокрема recent accuracy та Brier score, і профіль із метриками Exploration, Curiosity, Avoidance, Repetition, Predictability, Hesitation та DarkAvoidance.
-- Behavior Director із трьома типами подій: двері можуть зачинитися самі, найближча лампа може мигнути, а предмет у щойно залишеній кімнаті — непомітно зсунутися.
-- Діагностична панель із поточними метриками та журнал подій і спостережень у JSON.
-
-Модель прогнозування — власна статистична система, яка обчислює частоти реакцій за контекстом і підлаштовує їх на основі спостережень поточної сесії. Це не попередньо навчена ML-модель.
-
-## Як влаштована система
+The behavioral system is separated into tracking, prediction, profiling, and event-selection responsibilities.
 
 ```text
-Player / Door / RoomZone
-        ↓ контекст і реакція гравця
-BehaviorTracker
-        ├── Movement / Look / Interactions / Spatial / Rooms
-        ├── BehaviorModel → прогноз і оцінка точності
-        ├── BehaviorProfile → метрики та впевненість
-        └── BehaviorDirector → вибір адаптивної події
+Player / Doors / Room Zones
+          |
+          v
+    BehaviorTracker
+          |
+          +----------------------+
+          |                      |
+          v                      v
+    BehaviorModel         BehaviorProfile
+          |                      |
+          v                      |
+ Prediction Evaluation           |
+          |                      |
+          +----------+-----------+
+                     |
+                     v
+              BehaviorDirector
+                     |
+                     v
+             Adaptive Events
 ```
 
-Спостереження триває до 1,5 секунди після контекстної події. На початку система накопичує приклади; прогноз оцінюється після досягнення мінімальної кількості зразків. Пороги й ваги зараз експериментальні та потребують перевірки на ігрових сесіях.
+- **BehaviorTracker** collects contextual information and player actions.
+- **BehaviorModel** predicts likely reactions and evaluates prediction accuracy.
+- **BehaviorProfile** calculates behavioral metrics from collected observations.
+- **BehaviorDirector** uses the available behavioral information to select adaptive environmental events.
 
-## Структура проєкту
+## Project Structure
 
-- `scenes/main/` — основна квартира-прототип і тестова кімната.
-- `scripts/behavior/` — трекери, модель, профіль, директор подій і журнал сесії.
-- `scripts/interaction/` — взаємодія з об’єктами та дверима.
-- `scripts/environment/` — кімнати, світло й рухомі предмети.
-- `tools/generate_apartment.py` — генератор планування квартири.
+```text
+BEHAVIOR/
+├── assets/                 # Game assets
+├── data/                   # Data resources
+├── docs/                   # Project documentation and roadmap
+├── scenes/
+│   └── main/               # Main environment and prototype scenes
+├── scripts/
+│   ├── behavior/           # Tracking, prediction, profiling, event logic
+│   ├── interaction/        # Interaction systems and doors
+│   └── environment/        # Rooms, lighting, and environmental objects
+├── tools/                  # Environment generation utilities
+├── project.godot           # Godot project configuration
+├── BEHAVIOR.csproj         # C# project configuration
+└── BEHAVIOR.sln            # Solution file
+```
 
-Щоб змінити планування, відредагуйте `tools/generate_apartment.py` і запустіть `python3 tools/generate_apartment.py`. Це перегенерує `scenes/main/Main.tscn` і перезапише ручні зміни в цьому файлі.
+## Run Locally
 
-## Поточні обмеження
+### Requirements
 
-- Це ранній прототип, а не завершений ігровий зріз.
-- Пороги прогнозування та подій поки експериментальні.
-- Метрика DarkAvoidance приблизно оцінює відвідування темних кімнат; її потрібно перевірити й уточнити.
-- Частина рухів після взаємодії з дверима може класифікуватися надто грубо.
-- Профіль і статистична модель скидаються між запусками. JSON-логи зберігаються окремо для подальшого аналізу.
+- Godot 4.7.2 .NET
+- .NET 8 SDK
+- Windows or another supported Godot .NET platform
 
-Детальний список виконаного, наступних етапів і відкритих рішень — у [roadmap](docs/ROADMAP.md).
+### Run the Project
+
+```bash
+git clone https://github.com/aemuw/BEHAVIOR.git
+cd BEHAVIOR
+```
+
+1. Open `project.godot` in Godot 4.7.2 .NET.
+2. Wait for the project assets to import.
+3. Build the C# project using the **Build** button.
+4. Press **F5** to run the prototype.
+
+Make sure to use the .NET edition of Godot, as the project uses C# scripts.
+
+## Controls
+
+| Key | Action |
+|---|---|
+| WASD | Move |
+| Shift | Sprint |
+| Mouse | Look around |
+| E | Interact with doors |
+| Esc | Release the mouse cursor |
+| F3 | Toggle the diagnostic panel |
+| F4 | Save the current session log as JSON |
+
+Session logs are stored in `user://sessions/`.
+
+They can also be accessed through **Project → Open User Data Folder → sessions/**.
+
+The game saves the session log when F4 is pressed and when the application closes, provided the session lasted longer than five seconds.
+
+## Current Limitations
+
+- BEHAVIOR is an early prototype, not a completed game or vertical slice.
+- Prediction thresholds, weights, and adaptive event probabilities are still experimental.
+- Some behavioral metrics, particularly DarkAvoidance, require further validation.
+- Certain player movements after door interactions may currently be classified too broadly.
+- The behavioral profile and statistical model reset between application launches.
+- JSON session logs are stored separately and can be used for further analysis.
+
+## Roadmap
+
+### Completed
+
+- [x] First-person movement, camera control, sprinting, and door interactions.
+- [x] Prototype apartment environment with multiple rooms.
+- [x] Behavioral tracking for movement, camera rotation, interactions, and room exploration.
+- [x] Context-based statistical prediction model.
+- [x] Prediction evaluation using recent accuracy and Brier score.
+- [x] Behavioral profile with multiple player metrics.
+- [x] Behavior Director and initial adaptive environmental events.
+- [x] Diagnostic panel and JSON session logging.
+
+### Planned
+
+- [ ] Validate prediction accuracy and behavioral metrics through additional playtesting.
+- [ ] Refine event probabilities, thresholds, and cooldowns.
+- [ ] Implement additional adaptive events and environmental interactions.
+- [ ] Add notes and track which information the player reads or ignores.
+- [ ] Create a final results screen displaying the player's behavioral profile.
+- [ ] Decide whether behavioral profiles should persist between sessions.
+- [ ] Improve the visual presentation with additional PS1-inspired rendering effects.
+- [ ] Add screenshots and a short gameplay video.
+
+## Documentation
+
+- [Roadmap](docs/ROADMAP.md)
+
